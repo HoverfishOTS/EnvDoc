@@ -1,0 +1,118 @@
+[
+    {
+        "error_id": "ERR_PT_LIBCUDART_NOT_FOUND",
+        "category": "missing_cuda_runtime_library",
+        "error_signature": "ImportError: libcudart.so.11.0: cannot open shared object file: No such file or directory",
+        "environment_tags": ["ubuntu", "cuda", "pytorch"],
+        "root_cause": "The PyTorch installation requires CUDA 11 toolkit libraries, but the system either lacks the toolkit entirely or the LD_LIBRARY_PATH environment variable does not point to the correct CUDA installation path.",
+        "resolution_commands": [
+            "sudo apt-get update && sudo apt-get install -y nvidia-cuda-toolkit",
+            "export LD_LIBRARY_PATH=/usr/local/cuda-11/lib64:$LD_LIBRARY_PATH",
+            "echo 'export LD_LIBRARY_PATH=/usr/local/cuda-11/lib64:$LD_LIBRARY_PATH' >> ~/.bashrc"
+        ]
+    },
+    {
+        "error_id": "ERR_HF_LIBCUSPARSE_MISSING",
+        "category": "missing_cuda_sparse_library",
+        "error_signature": "OSError: libcusparse.so.11: cannot open shared object file: No such file or directory",
+        "environment_tags": ["ubuntu", "cuda", "transformers", "huggingface"],
+        "root_cause": "HuggingFace Transformers or an underlying library (often bitsandbytes or flash-attention) needs the cuSPARSE library, which is part of the NVIDIA CUDA toolkit, but it is either missing or heavily version-mismatched.",
+        "resolution_commands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y libcusparse-11-0"
+        ]
+    },
+    {
+        "error_id": "ERR_BNB_CPP_COMPILER_MISSING",
+        "category": "missing_c_compiler_toolkit",
+        "error_signature": "RuntimeError: bitsandbytes was compiled without C++ compiler",
+        "environment_tags": ["ubuntu", "bitsandbytes", "cuda"],
+        "root_cause": "The bitsandbytes library requires building certain C++ extensions from source, but the environment is missing essential build tools (like g++ or build-essential).",
+        "resolution_commands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y build-essential gcc g++"
+        ]
+    },
+    {
+        "error_id": "ERR_WSL_CUDA_DRIVER_MISMATCH",
+        "category": "wsl2_driver_conflict",
+        "error_signature": "RuntimeError: CUDA error: unspecified launch failure",
+        "environment_tags": ["windows", "wsl2", "cuda"],
+        "root_cause": "In WSL2, installing the standard Linux NVIDIA drivers conflicts with the Windows-provided WSL GPU driver mechanism, causing silent kernel failures or memory launch failures.",
+        "resolution_commands": [
+            "sudo apt-get purge -y '*nvidia*'",
+            "sudo apt-get autoremove -y",
+            "sudo apt-get clean",
+            "sudo apt-get install -y cuda-toolkit-11-8"
+        ]
+    },
+    {
+        "error_id": "ERR_PYTHON_DEV_HEADERS_MISSING",
+        "category": "missing_c_extension_header",
+        "error_signature": "fatal error: Python.h: No such file or directory",
+        "environment_tags": ["ubuntu", "python"],
+        "root_cause": "A C/C++ extension is being compiled during `pip install`, which requires the Python development headers to link against the Python C-API.",
+        "resolution_commands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y python3-dev"
+        ]
+    },
+    {
+        "error_id": "ERR_TORCH_NOT_COMPILED_WITH_CUDA",
+        "category": "cpu_only_torch_installation",
+        "error_signature": "AssertionError: Torch not compiled with CUDA enabled",
+        "environment_tags": ["ubuntu", "pytorch", "cuda", "pip"],
+        "root_cause": "PyTorch was installed from the default PyPI wheel, which often defaults to the CPU-only version rather than the matching CUDA toolkit version for the user's hardware.",
+        "resolution_commands": [
+            "pip uninstall -y torch torchvision torchaudio",
+            "pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118"
+        ]
+    },
+    {
+        "error_id": "ERR_NVCC_COMPILER_NOT_FOUND",
+        "category": "missing_nvcc_executable",
+        "error_signature": "RuntimeError: nvcc not found. Please ensure it is installed and in your PATH",
+        "environment_tags": ["ubuntu", "cuda", "flash-attention", "deepspeed"],
+        "root_cause": "Libraries like flash-attention or DeepSpeed need to compile CUDA code using `nvcc` via PyTorch's native C++ extensions, but the CUDA toolkit `bin` directory is missing from the system's PATH.",
+        "resolution_commands": [
+            "export PATH=/usr/local/cuda/bin:$PATH",
+            "export CUDA_HOME=/usr/local/cuda",
+            "echo 'export PATH=/usr/local/cuda/bin:$PATH' >> ~/.bashrc",
+            "echo 'export CUDA_HOME=/usr/local/cuda' >> ~/.bashrc"
+        ]
+    },
+    {
+        "error_id": "ERR_LIBGL_SO_1_MISSING",
+        "category": "missing_graphics_rendering_library",
+        "error_signature": "ImportError: libGL.so.1: cannot open shared object file: No such file or directory",
+        "environment_tags": ["ubuntu", "opencv", "docker"],
+        "root_cause": "OpenCV (cv2) relies on standard libGL libraries for its GUI components, which are typically absent in minimal or server Ubuntu environments, such as Docker containers.",
+        "resolution_commands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y libgl1-mesa-glx"
+        ]
+    },
+    {
+        "error_id": "ERR_GLIB_2_0_MISSING",
+        "category": "missing_glib_library",
+        "error_signature": "ImportError: libgthread-2.0.so.0: cannot open shared object file: No such file or directory",
+        "environment_tags": ["ubuntu", "opencv"],
+        "root_cause": "OpenCV requires the GLib 2.0 library dependency (often libglib2.0-0) to resolve fundamental data structures and thread implementations, but it is not installed.",
+        "resolution_commands": [
+            "sudo apt-get update",
+            "sudo apt-get install -y libglib2.0-0"
+        ]
+    },
+    {
+        "error_id": "ERR_GCC_VERSION_MISMATCH_CUDA",
+        "category": "gcc_compiler_version_mismatch",
+        "error_signature": "error: #error -- unsupported GNU version! gcc versions later than",
+        "environment_tags": ["ubuntu", "cuda", "gcc"],
+        "root_cause": "The version of the `gcc` / `g++` compiler on the system is too new for the installed version of the CUDA toolkit, which strictly limits compiler version compatibility.",
+        "resolution_commands": [
+            "sudo apt-get install -y gcc-10 g++-10",
+            "sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-10 100",
+            "sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-10 100"
+        ]
+    }
+]
